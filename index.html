@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Giá Nạp Echoes • Identity V | Koi Trần (@luc4koi)</title>
+  <meta name="description" content="Bảng giá tham khảo nạp Echoes game Identity V qua UID, trả bill NetEase của shop Koi Trần (@luc4koi)." />
+
+  <!-- Google Fonts hỗ trợ đầy đủ dấu tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       BẢNG MÀU & BIẾN GIAO DIỆN — RỪNG XANH KÍNH MỜ + VIỀN ĐÔI LỌT TRONG
+       ===================================================================== */
+    :root {
+      --forest-deep: #142C24;
+      --white: #FFFFFF;
+      --text-sub: #D7E4D8;
+      --sage: #B5D6B2;
+      --divider: rgba(255, 255, 255, 0.16);
+
+      /* Độ đục & blur cho chế độ mặc định: Kính mờ */
+      --glass-bg: rgba(20, 44, 36, 0.52);
+      --glass-bg-soft: rgba(20, 44, 36, 0.36);
+      --glass-blur: 10px;
+      --outer-border: rgba(181, 214, 178, 0.28);
+      --inner-border: rgba(181, 214, 178, 0.20);
+      --card-shadow: 0 12px 34px rgba(8, 22, 17, 0.32);
+      --text-shadow: 0 2px 10px rgba(10, 26, 20, 0.65);
+
+      /* Lớp phủ tối nhẹ lên ảnh nền (tự đồng bộ từ CONFIG.backgroundOverlay) */
+      --bg-overlay: 0.42;
+
+      --font-display: 'Anton', sans-serif;
+      --font-sans: 'Montserrat', system-ui, -apple-system, sans-serif;
+      --radius-card: 22px;
+      --radius-pill: 999px;
+    }
+
+    /* Chế độ Trong suốt: giảm độ đục & blur để xem ảnh nền rõ hơn */
+    body[data-mode="clear"] {
+      --glass-bg: rgba(20, 44, 36, 0.22);
+      --glass-bg-soft: rgba(20, 44, 36, 0.16);
+      --glass-blur: 2px;
+      --outer-border: rgba(181, 214, 178, 0.36);
+      --inner-border: rgba(181, 214, 178, 0.26);
+      --card-shadow: 0 8px 24px rgba(8, 22, 17, 0.20);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--white);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: #1F3B2E;
+      /* Nền mặc định sẽ được JS gán kèm url(CONFIG.backgroundImage) + fallback gradient rừng xanh nắng sớm */
+      background-image:
+        linear-gradient(rgba(14, 33, 27, var(--bg-overlay)), rgba(14, 33, 27, var(--bg-overlay))),
+        radial-gradient(ellipse 68% 54% at 88% 8%, rgba(226, 228, 166, 0.90) 0%, rgba(212, 218, 152, 0.36) 38%, transparent 72%),
+        radial-gradient(circle at 66% 24%, rgba(245, 246, 214, 0.25) 0%, transparent 24%),
+        radial-gradient(ellipse 75% 65% at 18% 22%, rgba(112, 146, 89, 0.78) 0%, transparent 66%),
+        radial-gradient(ellipse 85% 62% at 12% 92%, #173024 0%, rgba(23, 48, 36, 0.72) 48%, transparent 80%),
+        linear-gradient(155deg, #6E9158 0%, #3F6448 38%, #2B4B37 70%, #173024 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Khung chứa trung tâm */
+    .page-wrap {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* =====================================================================
+       CLASS CARD KÍNH MỜ + VIỀN ĐÔI LỌT TRONG (DOUBLE / INSET BORDER)
+       ===================================================================== */
+    .glass-card {
+      position: relative;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      backdrop-filter: blur(var(--glass-blur));
+      border-radius: var(--radius-card);
+      border: 1px solid var(--outer-border);
+      box-shadow: var(--card-shadow);
+      padding: 24px;
+      transition: background 0.25s ease, backdrop-filter 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Đường viền mảnh thứ 2 lọt vào trong 7px */
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: calc(var(--radius-card) - 6px);
+      border: 1px solid var(--inner-border);
+      pointer-events: none;
+      transition: border-color 0.25s ease;
+    }
+
+    /* =====================================================================
+       1. HERO CARD + CHIBI2 GỌN TRONG KHUNG (CSS GRID)
+       ===================================================================== */
+    .hero-card {
+      padding: 26px 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto auto;
+      column-gap: 24px;
+      row-gap: 14px;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-heading {
+      grid-column: 1;
+      grid-row: 2;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 44, 36, 0.48);
+      border: 1px solid rgba(181, 214, 178, 0.35);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      text-shadow: var(--text-shadow);
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sage);
+      box-shadow: 0 0 8px rgba(181, 214, 178, 0.9);
+      flex-shrink: 0;
+    }
+
+    .handle-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(181, 214, 178, 0.16);
+      border: 1px solid rgba(181, 214, 178, 0.45);
+      color: var(--white);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-shadow: var(--text-shadow);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .handle-badge:hover {
+      background: rgba(181, 214, 178, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.25rem, 6.8vw, 3.85rem);
+      font-weight: 400;
+      line-height: 1.22; /* Tránh cắt dấu tiếng Việt */
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-shadow: 0 3px 14px rgba(10, 26, 20, 0.65);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.88rem, 2.3vw, 1.02rem);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-sub);
+      text-shadow: var(--text-shadow);
+    }
+
+    /* Hàng điều khiển phía dưới chỉ có duy nhất công tắc Kính mờ / Trong suốt */
+    .hero-controls {
+      grid-column: 1;
+      grid-row: 3;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--divider);
+      position: relative;
+      z-index: 1;
+    }
+
+    .mode-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--sage);
+      text-shadow: var(--text-shadow);
+      white-space: nowrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(14, 33, 27, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .mode-btn {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      color: var(--white);
+    }
+
+    .mode-btn.active {
+      background: var(--sage);
+      color: var(--forest-deep);
+      box-shadow: 0 2px 8px rgba(8, 22, 17, 0.26);
+    }
+
+    .chibi-hero-wrap {
+      grid-column: 2;
+      grid-row: 2 / span 2;
+      align-self: center;
+      justify-self: end;
+      padding-right: 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .chibi-hero-img {
+      display: block;
+      width: clamp(118px, 15vw, 146px);
+      max-width: 100%;
+      max-height: 162px;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 14px rgba(8, 22, 17, 0.42));
+    }
+
+    /* =====================================================================
+       TIÊU ĐỀ MỤC & BỘ LỌC PILL
+       ===================================================================== */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 0 4px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-shadow: var(--text-shadow);
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-soft);
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid rgba(181, 214, 178, 0.25);
+    }
+
+    .filter-btn {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--white);
+    }
+
+    .filter-btn.active {
+      background: var(--sage);
+      color: var(--forest-deep);
+      box-shadow: 0 2px 10px rgba(8, 22, 17, 0.22);
+    }
+
+    /* =====================================================================
+       2. LƯỚI 8 MỐC SKIN · PACK · ACCESS
+       ===================================================================== */
+    .milestone-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 400px) {
+      .milestone-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 820px) {
+      .milestone-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .milestone-card {
+      position: relative;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      backdrop-filter: blur(var(--glass-blur));
+      border-radius: 18px;
+      border: 1px solid var(--outer-border);
+      box-shadow: var(--card-shadow);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.25s ease, backdrop-filter 0.25s ease;
+    }
+
+    .milestone-card::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--inner-border);
+      pointer-events: none;
+    }
+
+    .milestone-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(181, 214, 178, 0.6);
+    }
+
+    .mc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mc-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+      text-shadow: var(--text-shadow);
+    }
+
+    .cat-badge {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(181, 214, 178, 0.2);
+      border: 1px solid rgba(181, 214, 178, 0.42);
+      color: var(--sage);
+      text-shadow: var(--text-shadow);
+      white-space: nowrap;
+    }
+
+    .mc-echo-line {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      text-shadow: var(--text-shadow);
+    }
+
+    .mc-price {
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 3.2vw, 2.05rem);
+      font-weight: 400;
+      line-height: 1.18;
+      color: var(--sage);
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 10px rgba(10, 26, 20, 0.72);
+    }
+
+    .mc-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--white);
+      text-shadow: var(--text-shadow);
+    }
+
+    .mc-surplus {
+      color: var(--sage);
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       3. BẢNG GIÁ GÓI NẠP GỐC (3 CỘT: ECHOES | USD | VND)
+       ===================================================================== */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .base-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 280px;
+    }
+
+    .base-table thead th {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--sage);
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid var(--divider);
+      text-shadow: var(--text-shadow);
+      text-align: left;
+    }
+
+    .base-table thead th.center {
+      text-align: center;
+    }
+
+    .base-table thead th.right {
+      text-align: right;
+    }
+
+    .base-table tbody tr {
+      border-bottom: 1px solid var(--divider);
+      transition: background 0.18s ease;
+    }
+
+    .base-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .base-table tbody tr:hover {
+      background: rgba(181, 214, 178, 0.08);
+    }
+
+    .base-table tbody td {
+      padding: 13px 8px;
+      vertical-align: middle;
+      text-shadow: var(--text-shadow);
+    }
+
+    .tb-echo {
+      font-size: clamp(1rem, 2.5vw, 1.18rem);
+      font-weight: 700;
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .std-badge {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--sage);
+      color: var(--forest-deep);
+      text-shadow: none;
+    }
+
+    .tb-usd {
+      font-size: clamp(0.94rem, 2.3vw, 1.1rem);
+      font-weight: 700;
+      color: var(--white);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .tb-vnd {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 3.2vw, 1.65rem);
+      font-weight: 400;
+      line-height: 1.18;
+      color: var(--sage);
+      text-align: right;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    /* =====================================================================
+       4. TRA CỨU NHANH SỐ ECHOES
+       ===================================================================== */
+    .lookup-top {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .lookup-input-wrap {
+      display: flex;
+      align-items: center;
+      border-radius: var(--radius-pill);
+      background: rgba(14, 33, 27, 0.42);
+      border: 1px solid rgba(181, 214, 178, 0.34);
+      padding: 4px 6px 4px 18px;
+      max-width: 300px;
+      width: 100%;
+    }
+
+    .lookup-input {
+      flex: 1;
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--white);
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 8px 4px;
+      text-shadow: var(--text-shadow);
+    }
+
+    .lookup-input::placeholder {
+      color: rgba(215, 228, 216, 0.58);
+      font-weight: 500;
+    }
+
+    .lookup-unit {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(181, 214, 178, 0.20);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--sage);
+      white-space: nowrap;
+    }
+
+    .chips-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sage);
+      text-shadow: var(--text-shadow);
+      margin-right: 2px;
+    }
+
+    .chip-btn {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(181, 214, 178, 0.30);
+      background: rgba(20, 44, 36, 0.34);
+      color: var(--white);
+      cursor: pointer;
+      text-shadow: var(--text-shadow);
+      transition: all 0.2s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--sage);
+      background: rgba(181, 214, 178, 0.22);
+    }
+
+    .chip-btn.active {
+      background: var(--sage);
+      color: var(--forest-deep);
+      border-color: var(--sage);
+      text-shadow: none;
+    }
+
+    .lookup-result {
+      padding-top: 18px;
+    }
+
+    .lr-hero {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-bottom: 14px;
+    }
+
+    .lr-kicker {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sage);
+      text-shadow: var(--text-shadow);
+      margin-bottom: 2px;
+    }
+
+    .lr-vnd {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5.5vw, 2.75rem);
+      font-weight: 400;
+      line-height: 1.18;
+      color: var(--sage);
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 12px rgba(10, 26, 20, 0.72);
+    }
+
+    .lr-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 44, 36, 0.40);
+      border: 1px solid rgba(181, 214, 178, 0.36);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--white);
+      text-shadow: var(--text-shadow);
+    }
+
+    .lr-details {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--divider);
+      font-size: 0.84rem;
+    }
+
+    @media (min-width: 680px) {
+      .lr-details {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px 26px;
+      }
+      .lr-detail-row.full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .lr-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .lr-detail-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .lr-key {
+      color: var(--text-sub);
+      font-weight: 500;
+      text-shadow: var(--text-shadow);
+    }
+
+    .lr-val {
+      color: var(--white);
+      font-weight: 700;
+      text-align: right;
+      text-shadow: var(--text-shadow);
+    }
+
+    .lr-note {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+      text-shadow: var(--text-shadow);
+    }
+
+    /* =====================================================================
+       5. FOOTER CARD
+       ===================================================================== */
+    .footer-card {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .footer-contacts {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+
+    .contact-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 44, 36, 0.40);
+      border: 1px solid rgba(181, 214, 178, 0.28);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--white);
+      text-shadow: var(--text-shadow);
+    }
+
+    .contact-label {
+      color: var(--sage);
+      font-weight: 700;
+    }
+
+    .copy-pill {
+      font-family: var(--font-sans);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--sage);
+      color: var(--forest-deep);
+      cursor: pointer;
+      text-shadow: none;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .copy-pill:hover {
+      opacity: 0.9;
+      transform: scale(1.03);
+    }
+
+    .footer-notes {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .footer-note {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-sub);
+      text-shadow: var(--text-shadow);
+    }
+
+    .footer-note-main {
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--white);
+      font-size: 0.78rem;
+    }
+
+    /* Toast thông báo nhỏ khi sao chép */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(16px);
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(14, 33, 27, 0.92);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(181, 214, 178, 0.52);
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 60;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Chibi nổi góc dưới phải màn hình */
+    .chibi-float {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: 115px;
+      height: auto;
+      pointer-events: none;
+      z-index: 40; /* Thấp hơn thông báo Copy (z-index: 60) nên không bị che */
+      filter: drop-shadow(0 8px 16px rgba(8, 22, 17, 0.5));
+    }
+
+    /* Tối ưu giao diện Hero + Chibi trên điện thoại */
+    @media (max-width: 640px) {
+      .hero-card {
+        column-gap: 12px;
+        row-gap: 12px;
+      }
+
+      .hero-heading {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--divider);
+      }
+
+      .hero-controls {
+        grid-column: 1;
+        grid-row: 3;
+        border-top: none;
+        padding-top: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .chibi-hero-wrap {
+        grid-column: 2;
+        grid-row: 3;
+        align-self: end;
+        padding-right: 0;
+      }
+
+      .chibi-hero-img {
+        width: 78px;
+        max-height: 92px;
+      }
+
+      .chibi-float {
+        width: 78px;
+        right: 8px;
+        bottom: 8px;
+      }
+    }
+
+    /* Tối ưu padding trên điện thoại nhỏ */
+    @media (max-width: 480px) {
+      .hero-card {
+        padding: 22px 20px;
+      }
+      .glass-card {
+        padding: 20px 18px;
+      }
+    }
+  </style>
+</head>
+<body data-mode="frost">
+
+  <div class="page-wrap">
+
+    <!-- ==================== 1. HERO CARD ==================== -->
+    <header class="glass-card hero-card">
+      <div class="hero-top">
+        <span class="eyebrow-badge">
+          <span class="eyebrow-dot"></span>
+          <span>IDENTITY V · NẠP ECHOES</span>
+        </span>
+        <button type="button" class="handle-badge" id="btnCopyHandleHero" title="Bấm để sao chép handle">
+          @luc4koi
+        </button>
+      </div>
+
+      <div class="hero-heading">
+        <h1 class="hero-title">BẢNG GIÁ NẠP ECHOES</h1>
+        <p class="hero-subtitle" id="elHeroSubtitle">Nạp qua UID · Trả bill NetEase</p>
+      </div>
+
+      <!-- Công tắc 2 chế độ: Kính mờ / Trong suốt -->
+      <div class="hero-controls">
+        <span class="mode-label">Chế độ hiển thị</span>
+        <div class="mode-switch" role="group" aria-label="Chế độ hiển thị thẻ">
+          <button type="button" class="mode-btn active" data-mode="frost">Kính mờ</button>
+          <button type="button" class="mode-btn" data-mode="clear">Trong suốt</button>
+        </div>
+      </div>
+
+      <div class="chibi-hero-wrap">
+        <img src="chibi2.png" alt="Chibi trang trí" class="chibi-hero-img" />
+      </div>
+    </header>
+
+    <!-- ==================== 2. LƯỚI 8 MỐC SKIN · PACK · ACCESS ==================== -->
+    <section class="section-block" id="moc-skin-pack" aria-labelledby="milestoneHeading">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="milestoneHeading">GIÁ PACK - SKIN - ACCESS</h2>
+        </div>
+
+        <div class="filter-pills" role="tablist" aria-label="Lọc danh sách mốc">
+          <button type="button" class="filter-btn active" data-filter="all">Tất cả</button>
+          <button type="button" class="filter-btn" data-filter="Skin">Skin</button>
+          <button type="button" class="filter-btn" data-filter="Pack">Pack</button>
+          <button type="button" class="filter-btn" data-filter="Access">Access</button>
+        </div>
+      </div>
+
+      <div class="milestone-grid" id="milestoneGrid"></div>
+    </section>
+
+    <!-- ==================== 3. BẢNG GIÁ GÓI NẠP GỐC (3 CỘT: ECHOES | USD | VND) ==================== -->
+    <section class="section-block" id="goi-goc" aria-labelledby="baseHeading">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="baseHeading">BẢNG GIÁ NẠP</h2>
+        </div>
+      </div>
+      <div class="glass-card">
+        <div class="table-scroll">
+          <table class="base-table">
+            <thead>
+              <tr>
+                <th>ECHOES</th>
+                <th class="center">USD</th>
+                <th class="right">VND</th>
+              </tr>
+            </thead>
+            <tbody id="baseTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. TRA CỨU NHANH SỐ ECHOES ==================== -->
+    <section class="section-block" id="tra-cuu" aria-labelledby="lookupHeading">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="lookupHeading">Tra cứu nhanh số Echoes</h2>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="lookup-top">
+          <div class="lookup-input-wrap">
+            <input
+              id="lookupInput"
+              class="lookup-input"
+              type="number"
+              min="1"
+              max="100000"
+              inputmode="numeric"
+              value="988"
+              placeholder="Nhập số Echoes..."
+              aria-label="Nhập số Echoes cần tra cứu"
+            />
+            <span class="lookup-unit">ECHOES</span>
+          </div>
+
+          <div class="chips-row">
+            <span class="chip-label">Gợi ý:</span>
+            <div class="chips-row" id="quickChips"></div>
+          </div>
+        </div>
+
+        <div class="lookup-result" id="lookupResult" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. FOOTER CARD ==================== -->
+    <footer class="glass-card footer-card">
+      <div class="footer-contacts">
+        <span class="contact-chip">
+          <span class="contact-label">Facebook:</span>
+          <span id="footerName">Koi Trần</span>
+        </span>
+        <span class="contact-chip">
+          <span class="contact-label">TikTok:</span>
+          <span id="footerHandle">@luc4koi</span>
+          <button type="button" class="copy-pill" id="btnCopyHandleFooter">Copy</button>
+        </span>
+      </div>
+      <div class="footer-notes">
+        <p class="footer-note footer-note-main">NẠP QUA UID · TRẢ BILL NETEASE</p>
+        <p class="footer-note">Bảng giá mang tính chất tham khảo</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Toast thông báo nhỏ khi sao chép -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Đã sao chép!</div>
+
+  <script>
+    /**
+     * =====================================================================
+     * CẤU HÌNH DUY NHẤT DÀNH CHO NGƯỜI MỚI
+     * Chỉ cần sửa thông tin bên trong CONFIG — toàn bộ trang web sẽ tự động
+     * cập nhật lại ảnh nền, bảng giá gói gốc, 8 mốc và bộ tra cứu nhanh.
+     * =====================================================================
+     */
+    const CONFIG = {
+      shopHandle: "@luc4koi",                            // <<< SỬA Ở ĐÂY: Handle TikTok
+      shopName: "Koi Trần",                              // <<< SỬA Ở ĐÂY: Facebook
+      subtitle: "Nạp qua UID · Trả bill NetEase",        // <<< SỬA Ở ĐÂY: Dòng phụ dưới tiêu đề
+      backgroundImage: "bia.jpg",                        // <<< SỬA Ở ĐÂY: Đổi thành tên file ảnh đặt cùng thư mục với index.html (ví dụ: nen.png)
+      backgroundOverlay: 0.42,                           // <<< SỬA Ở ĐÂY: Độ tối lớp phủ ảnh nền (0 đến 0.9)
+
+      // 4 gói gốc nền tảng (tiền VND viết liền không dấu chấm)
+      basePackages: [
+        { echoes: 66,  usd: 1,  vnd: 25000  },           // <<< SỬA Ở ĐÂY: Gói $1
+        { echoes: 203, usd: 3,  vnd: 75000  },           // <<< SỬA Ở ĐÂY: Gói $3
+        { echoes: 335, usd: 5,  vnd: 120000 },           // <<< SỬA Ở ĐÂY: Gói $5
+        { echoes: 759, usd: 10, vnd: 225000 }            // <<< SỬA Ở ĐÂY: Gói $10 (mốc chuẩn nhân $20, $30...)
+      ],
+
+      // Bội số tự động nhân từ gói $10 để hiển thị thêm trong bảng giá gốc (2 => $20/1518e, 3 => $30/2277e)
+      displayMultipliers: [2, 3],                        // <<< SỬA Ở ĐÂY: Thêm 4 nếu muốn hiện thêm dòng $40
+
+      // 8 mốc Skin · Pack · Access (đã sắp xếp giảm dần theo giá tiền VND)
+      milestones: [
+        { name: "Pack SS",  category: "Pack",   echoes: 3268 }, // <<< SỬA / THÊM MỐC Ở ĐÂY
+        { name: "Skin S",   category: "Skin",   echoes: 2888 }, // <<< SỬA / THÊM MỐC Ở ĐÂY
+        { name: "Pack SA",  category: "Pack",   echoes: 2688 }, // <<< SỬA / THÊM MỐC Ở ĐÂY
+        { name: "Pack AA",  category: "Pack",   echoes: 1958 }, // <<< SỬA / THÊM MỐC Ở ĐÂY
+        { name: "Access S", category: "Access", echoes: 1888 }, // <<< SỬA / THÊM MỐC Ở ĐÂY
+        { name: "Skin A",   category: "Skin",   echoes: 1388 }, // <<< SỬA / THÊM MỐC Ở ĐÂY
+        { name: "Pack AB",  category: "Pack",   echoes: 1318 }, // <<< SỬA / THÊM MỐC Ở ĐÂY
+        { name: "Access A", category: "Access", echoes: 1068 }  // <<< SỬA / THÊM MỐC Ở ĐÂY
+      ],
+
+      // Các nút chip gợi ý nhanh trong mục tra cứu số Echoes
+      quickSuggestions: [833, 988, 1178, 2011]           // <<< SỬA Ở ĐÂY
+    };
+
+    /* =====================================================================
+       THUẬT TOÁN QUY HOẠCH ĐỘNG (DP) TÌM COMBO TỐI ƯU
+       Ưu tiên: (1) Tổng VND thấp nhất -> (2) Ít lượt nạp nhất -> (3) Echoes nhận cao nhất
+       ===================================================================== */
+    const SORTED_PACKS = [...CONFIG.basePackages].sort((a, b) => a.echoes - b.echoes);
+    const TEN_PACK = SORTED_PACKS.find((p) => p.usd === 10) || SORTED_PACKS[SORTED_PACKS.length - 1];
+
+    const fmtNum = (n) => Number(n).toLocaleString("vi-VN");
+    const fmtVnd = (n) => `${fmtNum(Math.round(n))}đ`;
+
+    function solveOptimalCombo(targetEchoes) {
+      const need = Math.max(0, Math.floor(Number(targetEchoes) || 0));
+      if (need === 0) {
+        return { need: 0, receive: 0, surplus: 0, vnd: 0, usd: 0 };
+      }
+
+      const maxE = TEN_PACK.echoes;
+      let preBig = 0;
+      let rem = need;
+
+      // Rút trước bội số gói $10 để tối ưu tốc độ cho mốc Echoes lớn
+      if (rem > maxE * 3) {
+        preBig = Math.floor((rem - maxE * 2) / maxE);
+        rem -= preBig * maxE;
+      }
+
+      const limit = rem + maxE;
+      const dp = new Array(limit + 1).fill(null);
+      dp[0] = { vnd: 0, usd: 0, count: 0 };
+
+      for (let i = 0; i <= limit; i++) {
+        if (!dp[i]) continue;
+        for (let p = 0; p < SORTED_PACKS.length; p++) {
+          const pkg = SORTED_PACKS[p];
+          const next = i + pkg.echoes;
+          if (next > limit) continue;
+
+          const candVnd = dp[i].vnd + pkg.vnd;
+          const candCount = dp[i].count + 1;
+          const curr = dp[next];
+
+          if (!curr || candVnd < curr.vnd || (candVnd === curr.vnd && candCount < curr.count)) {
+            dp[next] = { vnd: candVnd, usd: dp[i].usd + pkg.usd, count: candCount };
+          }
+        }
+      }
+
+      let best = null;
+      let bestEcho = 0;
+      for (let e = rem; e <= limit; e++) {
+        const st = dp[e];
+        if (!st) continue;
+        if (
+          !best ||
+          st.vnd < best.vnd ||
+          (st.vnd === best.vnd && st.count < best.count) ||
+          (st.vnd === best.vnd && st.count === best.count && e > bestEcho)
+        ) {
+          best = st;
+          bestEcho = e;
+        }
+      }
+
+      const receive = bestEcho + preBig * maxE;
+      const surplus = receive - need;
+      const vnd = best.vnd + preBig * TEN_PACK.vnd;
+      const usd = best.usd + preBig * TEN_PACK.usd;
+
+      return { need, receive, surplus, vnd, usd };
+    }
+
+    /* =====================================================================
+       HIỂN THỊ DỮ LIỆU RA GIAO DIỆN
+       ===================================================================== */
+    let currentFilter = "all";
+
+    function applyBackground() {
+      const overlay = Math.min(0.9, Math.max(0, Number(CONFIG.backgroundOverlay) || 0.42));
+      document.documentElement.style.setProperty("--bg-overlay", String(overlay));
+
+      const fallbackGradient = [
+        `linear-gradient(rgba(14, 33, 27, ${overlay}), rgba(14, 33, 27, ${overlay}))`,
+        `radial-gradient(ellipse 68% 54% at 88% 8%, rgba(226, 228, 166, 0.90) 0%, rgba(212, 218, 152, 0.36) 38%, transparent 72%)`,
+        `radial-gradient(circle at 66% 24%, rgba(245, 246, 214, 0.25) 0%, transparent 24%)`,
+        `radial-gradient(ellipse 75% 65% at 18% 22%, rgba(112, 146, 89, 0.78) 0%, transparent 66%)`,
+        `radial-gradient(ellipse 85% 62% at 12% 92%, #173024 0%, rgba(23, 48, 36, 0.72) 48%, transparent 80%)`,
+        `linear-gradient(155deg, #6E9158 0%, #3F6448 38%, #2B4B37 70%, #173024 100%)`
+      ].join(", ");
+
+      if (CONFIG.backgroundImage) {
+        const bgUrl = `url("${CONFIG.backgroundImage}")`;
+        document.body.style.backgroundImage =
+          `linear-gradient(rgba(14, 33, 27, ${overlay}), rgba(14, 33, 27, ${overlay})), ${bgUrl}, ${fallbackGradient}`;
+      } else {
+        document.body.style.backgroundImage = fallbackGradient;
+      }
+    }
+
+    function renderMilestones() {
+      const grid = document.getElementById("milestoneGrid");
+      const items = (currentFilter === "all"
+        ? CONFIG.milestones
+        : CONFIG.milestones.filter((m) => m.category === currentFilter))
+        .map((m) => ({ m, res: solveOptimalCombo(m.echoes) }))
+        .sort((a, b) => b.res.vnd - a.res.vnd || b.m.echoes - a.m.echoes);
+
+      grid.innerHTML = items.map(({ m, res }) => {
+        return `
+          <article class="milestone-card">
+            <div>
+              <div class="mc-top">
+                <span class="mc-name">${m.name}</span>
+                <span class="cat-badge">${m.category}</span>
+              </div>
+              <div class="mc-echo-line">Cần ${fmtNum(m.echoes)} Echoes</div>
+            </div>
+
+            <div class="mc-price">${fmtVnd(res.vnd)}</div>
+
+            <div>
+              <div class="mc-meta">
+                <span>Nhận ${fmtNum(res.receive)}e <span class="mc-surplus">(+${res.surplus}e)</span></span>
+                <span>$${res.usd}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderBaseTable() {
+      const tbody = document.getElementById("baseTableBody");
+      const displayTiers = [
+        ...CONFIG.basePackages.map((p) => ({
+          echoes: p.echoes,
+          usd: p.usd,
+          vnd: p.vnd,
+          isStd: p.usd === TEN_PACK.usd
+        })),
+        ...CONFIG.displayMultipliers.map((mult) => ({
+          echoes: TEN_PACK.echoes * mult,
+          usd: TEN_PACK.usd * mult,
+          vnd: TEN_PACK.vnd * mult,
+          isStd: false
+        }))
+      ].sort((a, b) => a.echoes - b.echoes);
+
+      tbody.innerHTML = displayTiers.map((r) => {
+        const badge = r.isStd ? `<span class="std-badge">VALUE</span>` : "";
+        return `
+          <tr>
+            <td>
+              <span class="tb-echo">${fmtNum(r.echoes)}e ${badge}</span>
+            </td>
+            <td class="tb-usd">$${r.usd}</td>
+            <td class="tb-vnd">${fmtVnd(r.vnd)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderQuickChips() {
+      const wrap = document.getElementById("quickChips");
+      const input = document.getElementById("lookupInput");
+      wrap.innerHTML = CONFIG.quickSuggestions.map((val) => `
+        <button type="button" class="chip-btn${Number(input.value) === val ? " active" : ""}" data-val="${val}">
+          ${val}e
+        </button>
+      `).join("");
+
+      wrap.querySelectorAll(".chip-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = Number(btn.dataset.val);
+          input.value = val;
+          wrap.querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderLookup(val);
+        });
+      });
+    }
+
+    function renderLookup(value) {
+      const box = document.getElementById("lookupResult");
+      const num = Math.floor(Number(value) || 0);
+
+      if (num <= 0) {
+        box.innerHTML = `<p class="lr-note">Nhập số Echoes lớn hơn 0 để tính nhanh combo tối ưu và giá tham khảo.</p>`;
+        return;
+      }
+
+      const res = solveOptimalCombo(num);
+      box.innerHTML = `
+        <div class="lr-hero">
+          <div>
+            <span class="lr-kicker">Tổng giá nạp (${fmtNum(res.need)}e)</span>
+            <div class="lr-vnd">${fmtVnd(res.vnd)}</div>
+          </div>
+          <span class="lr-summary-pill">$${res.usd} · Nhận ${fmtNum(res.receive)}e (+${res.surplus}e dư)</span>
+        </div>
+
+        <div class="lr-details">
+          <div class="lr-detail-row full">
+            <span class="lr-key">Tổng Echoes thực nhận</span>
+            <span class="lr-val">${fmtNum(res.receive)}e (dư ${res.surplus}e)</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       TOAST & SAO CHÉP NHANH
+       ===================================================================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function copyText(text, label) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(`Đã sao chép ${label}: ${text}`);
+          return;
+        }
+      } catch (err) {
+        // Fallback sang Clipboard API
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`Đã sao chép ${label}: ${text}`));
+      }
+    }
+
+    /* =====================================================================
+       KHỞI TẠO ỨNG DỤNG
+       ===================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      // Áp dụng nền mặc định từ CONFIG
+      applyBackground();
+
+      // Áp dụng thông tin shop từ CONFIG
+      document.getElementById("btnCopyHandleHero").textContent = CONFIG.shopHandle;
+      document.getElementById("elHeroSubtitle").textContent = CONFIG.subtitle;
+      document.getElementById("footerName").textContent = CONFIG.shopName;
+      document.getElementById("footerHandle").textContent = CONFIG.shopHandle;
+
+      // Hiển thị các khu vực
+      renderMilestones();
+      renderBaseTable();
+      renderQuickChips();
+      renderLookup(document.getElementById("lookupInput").value);
+
+      // Công tắc 2 chế độ: Kính mờ / Trong suốt
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.mode;
+          document.body.setAttribute("data-mode", mode);
+          document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      // Bộ lọc Skin / Pack / Access
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentFilter = btn.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderMilestones();
+        });
+      });
+
+      // Tra cứu số Echoes lẻ
+      document.getElementById("lookupInput").addEventListener("input", (e) => {
+        const val = Number(e.target.value) || 0;
+        document.querySelectorAll(".chip-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.val) === val);
+        });
+        renderLookup(val);
+      });
+
+      // Sao chép nhanh handle TikTok
+      document.getElementById("btnCopyHandleHero").addEventListener("click", () => copyText(CONFIG.shopHandle, "handle"));
+      document.getElementById("btnCopyHandleFooter").addEventListener("click", () => copyText(CONFIG.shopHandle, "handle"));
+    });
+  </script>
+  <img src="chibi.png" alt="Chibi trang trí" class="chibi-float" />
+</body>
+</html>
